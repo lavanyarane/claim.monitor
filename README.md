@@ -1,4 +1,5 @@
-# Insurance Claim Cycle-Time & Documentation Monitor
+# ClaimTrace
+### Insurance Claim Cycle-Time & Documentation Monitor
 
 A workflow-analytics tool that rebuilds each insurance claim's case history from messy source extracts,
 measures how long every stage takes, finds incomplete cases and bottleneck stages, and produces a traceable

@@ -65,7 +65,7 @@ def main():
 
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Claim Cycle-Time Report</title>
+<title>ClaimTrace Report</title>
 <style>
 body{{margin:0;background:#fcfcfb;color:#0b0b0b;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.5}}
 main{{max-width:1240px;margin:0 auto;padding:32px 20px 64px}}
@@ -82,7 +82,8 @@ border-bottom:1px solid #c3c2b7;padding:6px 8px}} .tbl td{{border-bottom:1px sol
 .wrap{{overflow-x:auto}}
 @media(max-width:640px){{.grid{{grid-template-columns:1fr}}}}
 </style></head><body><main>
-<h1>Claim Cycle-Time &amp; Documentation Monitor</h1>
+<h1>ClaimTrace</h1>
+<p class="sub" style="font-size:16px;margin-bottom:4px">Insurance Claim Cycle-Time &amp; Documentation Monitor</p>
 <p class="sub">Snapshot {asof:%d %b %Y}. Time and completeness only - no claim is assessed for eligibility.</p>
 <div class="cards">{card_html}</div>
 <h2>Findings</h2><ul>{"".join(f"<li>{md_to_html(n)}</li>" for n in notes)}</ul>

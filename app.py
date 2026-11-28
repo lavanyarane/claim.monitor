@@ -15,7 +15,7 @@ import analytics as A
 import charts as C
 from config import DB_PATH, DEFAULT_SLA_DAYS, STALLED_DAYS, WORK_STAGES
 
-st.set_page_config(page_title="Claim Cycle-Time Monitor", page_icon=None, layout="wide")
+st.set_page_config(page_title="ClaimTrace | Claim Cycle-Time Monitor", page_icon=None, layout="wide")
 
 
 def _r(df):
@@ -63,7 +63,8 @@ with st.sidebar:
 F = A.filter_tables(T, types or None, regions or None, d_from, d_to)
 cs, sd, tl, docs = F["cs"], F["sd"], F["tl"], F["docs"]
 
-st.title("Claim Cycle-Time & Documentation Monitor")
+st.title("ClaimTrace")
+st.markdown("##### Insurance Claim Cycle-Time & Documentation Monitor")
 st.markdown('<p class="note">Rebuilds every claim\'s case history from status events, documents, adjuster '
             "assignments and payments. Measures time and completeness only; it does not decide eligibility.</p>",
             unsafe_allow_html=True)
