@@ -96,11 +96,11 @@ with tabs[0]:
         st.markdown(f"- {line}")
 
     a, b = st.columns(2)
-    a.plotly_chart(C.turnaround_hist(cs), width="stretch")
-    b.plotly_chart(C.backlog_by_stage(bl), width="stretch")
+    a.plotly_chart(C.turnaround_hist(cs), width="stretch", key="pc1")
+    b.plotly_chart(C.backlog_by_stage(bl), width="stretch", key="pc2")
     a, b = st.columns(2)
-    a.plotly_chart(C.aging_chart(A.aging_buckets(bl)), width="stretch")
-    b.plotly_chart(C.turnaround_by_type(cs), width="stretch")
+    a.plotly_chart(C.aging_chart(A.aging_buckets(bl)), width="stretch", key="pc3")
+    b.plotly_chart(C.turnaround_by_type(cs), width="stretch", key="pc4")
     st.caption("Turnaround counts closed claims only. Open claims are shown in the backlog charts because "
                "their final duration is not known yet.")
 
@@ -112,12 +112,12 @@ with tabs[1]:
                 f"median {top['median_days']:.1f} days for completed cases, {int(top['open_now'])} open claims "
                 "currently waiting there.")
     a, b = st.columns(2)
-    a.plotly_chart(C.stage_duration_bars(st_stats), width="stretch")
-    b.plotly_chart(C.time_share(st_stats), width="stretch")
-    st.plotly_chart(C.heatmap(A.type_stage_matrix(sd, clean_only)), width="stretch")
+    a.plotly_chart(C.stage_duration_bars(st_stats), width="stretch", key="pc5")
+    b.plotly_chart(C.time_share(st_stats), width="stretch", key="pc6")
+    st.plotly_chart(C.heatmap(A.type_stage_matrix(sd, clean_only)), width="stretch", key="pc7")
     a, b = st.columns(2)
     adj = A.adjuster_stats(sd, cs, clean_only=clean_only)
-    a.plotly_chart(C.adjuster_bar(adj), width="stretch")
+    a.plotly_chart(C.adjuster_bar(adj), width="stretch", key="pc8")
     b.markdown("**Reading the adjuster chart**")
     b.markdown("Median days in Assessment for completed cases, by the claim's latest assigned adjuster "
                "(adjusters with fewer than 10 completed cases are hidden). Differences can reflect workload and "
@@ -145,9 +145,9 @@ with tabs[2]:
     for col, (name, v) in zip(c, reasons.items()):
         col.metric(name, int(v))
     a, b = st.columns(2)
-    a.plotly_chart(C.missing_docs_bar(A.missing_docs_summary(docs, cs)), width="stretch")
-    b.plotly_chart(C.turnaround_by_doc_speed_box(A.turnaround_by_doc_speed(cs)), width="stretch")
-    st.plotly_chart(C.doc_receipt_bar(A.doc_receipt_times(docs)), width="stretch")
+    a.plotly_chart(C.missing_docs_bar(A.missing_docs_summary(docs, cs)), width="stretch", key="pc9")
+    b.plotly_chart(C.turnaround_by_doc_speed_box(A.turnaround_by_doc_speed(cs)), width="stretch", key="pc10")
+    st.plotly_chart(C.doc_receipt_bar(A.doc_receipt_times(docs)), width="stretch", key="pc11")
     st.markdown(f"**{len(inc)} incomplete cases** ({100 * len(inc) / len(cs):.0f}% of claims). Pick a reason to narrow:")
     flt = st.multiselect("Show cases with", list(reasons), key="inc_filter")
     shown = inc
@@ -211,7 +211,7 @@ with tabs[4]:
         st.warning("Completeness flags: " + row["incomplete_reasons"])
     closed_at = tl.loc[(tl["claim_id"] == cid) & (tl["stage"] == "Closed"), "entered_at"]
     st.plotly_chart(C.case_timeline(sd[sd["claim_id"] == cid], closed_at.iloc[0] if len(closed_at) else None),
-                    width="stretch")
+                    width="stretch", key="pc_case_timeline")
     st.markdown("**Rebuilt timeline** - each stage entry and the record it came from")
     ct = tl[tl["claim_id"] == cid][["stage", "entered_at", "source", "source_record_id", "confidence", "adjusted",
                                     "note"]]

@@ -19,11 +19,35 @@ TABLES = ["case_summary", "stage_durations", "case_timeline", "fact_documents", 
 SLOW_DOC_DAYS = 14
 
 
+def _plain(df):
+    """Convert Arrow / nullable pandas columns to plain NumPy types.
+
+    Newer pandas (e.g. on Streamlit Cloud) can hand back Arrow-backed columns; Arrow arithmetic fails on some
+    combinations (empty or all-null columns), so the app works on plain float / int / bool / object columns only.
+    """
+    for c in df.columns:
+        dt = df[c].dtype
+        if not pd.api.types.is_extension_array_dtype(dt):
+            continue
+        s = df[c]
+        if pd.api.types.is_bool_dtype(dt):
+            df[c] = s.fillna(False).astype("bool")
+        elif pd.api.types.is_integer_dtype(dt):
+            df[c] = s.astype("int64") if not s.isna().any() else pd.to_numeric(s, errors="coerce").astype("float64")
+        elif pd.api.types.is_numeric_dtype(dt):
+            df[c] = pd.to_numeric(s, errors="coerce").astype("float64")
+        elif pd.api.types.is_datetime64_any_dtype(dt):
+            continue
+        else:
+            df[c] = s.astype(object).where(s.notna(), None)
+    return df
+
+
 def load_tables(db_path=DB_PATH):
     con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     out = {}
     for name in TABLES:
-        df = pd.read_sql_query(f"SELECT * FROM {name}", con)
+        df = _plain(pd.read_sql_query(f"SELECT * FROM {name}", con))
         for c in df.columns:
             if c in DT_COLS:
                 df[c] = pd.to_datetime(df[c])
@@ -65,7 +89,9 @@ def build_backlog(cs, sla=None):
     """Open claims with the service-target check applied (targets are editable in the app)."""
     sla = sla or DEFAULT_SLA_DAYS
     bl = cs[cs["is_open"]].copy()
-    bl["sla_days"] = bl["reconstructed_stage"].map(sla)
+    bl["sla_days"] = pd.to_numeric(bl["reconstructed_stage"].astype(object).map(sla), errors="coerce").astype("float64")
+    for col in ("days_in_stage", "age_days", "days_since_last_activity"):
+        bl[col] = pd.to_numeric(bl[col], errors="coerce").astype("float64")
     bl["days_over_sla"] = (bl["days_in_stage"] - bl["sla_days"]).clip(lower=0)
     bl["sla_breached"] = bl["days_in_stage"] > bl["sla_days"]
     bl["stalled"] = bl["days_since_last_activity"] >= STALLED_DAYS
